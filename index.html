@@ -23,6 +23,24 @@
 }
 .protein-reference-values strong { color: var(--green); }
 .protein-reference a { color: var(--green); text-underline-offset: 2px; }
+.protein-reference .protein-daily-summary { margin-top: 5px; }
+.protein-daily-comparison { margin-top: 5px; padding-top: 0; border: 0; }
+.protein-daily-comparison summary { width: fit-content; padding: 4px 0; }
+.protein-daily-comparison p { margin: 3px 0; }
+.protein-daily-table {
+ width: min(100%, 420px);
+ margin: 5px 0;
+ border-collapse: collapse;
+ color: var(--ink);
+ font-variant-numeric: tabular-nums;
+}
+.protein-daily-table th, .protein-daily-table td {
+ border-bottom: 1px solid var(--line);
+ padding: 5px 4px;
+ text-align: start;
+}
+.protein-age-group { background: #f5f7f3; }
+.protein-share { color: var(--muted); white-space: nowrap; }
 
 /* Mobile-first touch and reading layout */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -93,6 +111,34 @@ body{overflow-wrap:break-word}
         <span>4~6학년 여 15.0 g · 남 16.7 g</span>
       </p>
       <p><a href="https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&amp;flSeq=104210617" target="_blank" rel="noopener noreferrer">초등 급식 단백질 기준</a> · 연속 급식일 5일 평균으로 평가</p>
+      <p class="protein-reference-values protein-daily-summary">
+        <strong>단백질 하루 권장량</strong>
+        <span>만 6~11세 35~50 g</span>
+        <span>성인(만 19세 이상) 50~65 g</span>
+      </p>
+      <details id="proteinDailyComparison" class="protein-daily-comparison">
+        <summary>학생·성인 하루 권장량 비교</summary>
+        <p id="proteinDailyContext">표의 %는 이 급식 한 끼의 제공량이 하루 권장량에서 차지하는 비율입니다.</p>
+        <table class="protein-daily-table" aria-label="연령·성별 단백질 하루 권장량" aria-describedby="proteinDailyContext">
+          <thead>
+            <tr><th scope="col">만 나이</th><th scope="col">남</th><th scope="col">여</th></tr>
+          </thead>
+          <tbody>
+            <tr class="protein-age-group"><th scope="rowgroup" colspan="3">학생 연령</th></tr>
+            <tr><th scope="row">6~8세</th><td>35 g <span class="protein-share" data-daily-protein="35"></span></td><td>35 g <span class="protein-share" data-daily-protein="35"></span></td></tr>
+            <tr><th scope="row">9~11세</th><td>50 g <span class="protein-share" data-daily-protein="50"></span></td><td>45 g <span class="protein-share" data-daily-protein="45"></span></td></tr>
+            <tr><th scope="row">12~14세</th><td>60 g <span class="protein-share" data-daily-protein="60"></span></td><td>55 g <span class="protein-share" data-daily-protein="55"></span></td></tr>
+            <tr><th scope="row">15~18세</th><td>65 g <span class="protein-share" data-daily-protein="65"></span></td><td>55 g <span class="protein-share" data-daily-protein="55"></span></td></tr>
+          </tbody>
+          <tbody>
+            <tr class="protein-age-group"><th scope="rowgroup" colspan="3">성인</th></tr>
+            <tr><th scope="row">19~29세</th><td>65 g <span class="protein-share" data-daily-protein="65"></span></td><td>55 g <span class="protein-share" data-daily-protein="55"></span></td></tr>
+            <tr><th scope="row">30~49세</th><td>65 g <span class="protein-share" data-daily-protein="65"></span></td><td>50 g <span class="protein-share" data-daily-protein="50"></span></td></tr>
+            <tr><th scope="row">50세 이상</th><td>60 g <span class="protein-share" data-daily-protein="60"></span></td><td>50 g <span class="protein-share" data-daily-protein="50"></span></td></tr>
+          </tbody>
+        </table>
+        <p>건강한 사람을 위한 하루 참고 기준입니다. <a href="https://health.seoulmc.or.kr/uploadFiles/2025_%ED%95%9C%EA%B5%AD%EC%9D%B8%EC%98%81%EC%96%91%EC%86%8C%EC%84%AD%EC%B7%A8%EA%B8%B0%EC%A4%80_%ED%99%9C%EC%9A%A9.pdf#page=13" target="_blank" rel="noopener noreferrer">보건복지부·한국영양학회 2025 섭취기준</a></p>
+      </details>
     </div>
   </div>
   <div class="nutrition" id="nutrition"></div>
@@ -125,6 +171,10 @@ function readLunchProteinGrams(nutrients) {
 function renderProteinReference(grams) {
   $('proteinReference').hidden = grams === null;
   $('lunchProteinGrams').textContent = grams === null ? '' : String(grams);
+  for (const share of $('proteinDailyComparison').querySelectorAll('[data-daily-protein]')) {
+    const recommendedGrams = Number(share.dataset.dailyProtein);
+    share.textContent = grams === null ? '' : '· ' + Math.round(grams * 100 / recommendedGrams) + '%';
+  }
 }
 
 function status(title, desc, emoji) {
